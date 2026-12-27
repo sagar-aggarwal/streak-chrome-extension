@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Streak</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup-root">
+      <section id="popupPreviewCard" class="preview-card" aria-label="Live streak summary">
+        <div class="preview-top">
+          <span id="popupStatusPill" class="status-pill">Active</span>
+          <span id="popupStartLabel" class="preview-start">Since today</span>
+        </div>
+        <div id="popupTitleDisplay" class="preview-title">Current Streak</div>
+        <div class="preview-counter">
+          <span id="popupDays" class="preview-days">0</span>
+          <span class="preview-days-unit">days</span>
+          <span id="popupTime" class="preview-time">00:00:00</span>
+        </div>
+      </section>
+
+      <section class="controls">
+        <div class="field-group">
+          <label for="popupTitleInput" class="field-label">Title</label>
+          <input
+            type="text"
+            id="popupTitleInput"
+            class="text-input"
+            maxlength="60"
+            placeholder="Current Streak"
+          />
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="popupStartInput" class="field-label">Start Date &amp; Time</label>
+            <button type="button" id="popupNowBtn" class="text-link-btn">Now</button>
+          </div>
+          <input type="datetime-local" id="popupStartInput" class="text-input" />
+        </div>
+
+        <div class="toggle-row">
+          <span class="field-label" id="popupSecondsLabel">Live seconds</span>
+          <button
+            type="button"
+            id="popupSecondsToggle"
+            class="switch-btn"
+            role="switch"
+            aria-checked="true"
+            aria-labelledby="popupSecondsLabel"
+          >
+            <span class="switch-thumb"></span>
+          </button>
+        </div>
+
+        <div class="popup-footer">
+          <button type="button" id="popupResetBtn" class="btn-danger-outline">
+            Reset Streak
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

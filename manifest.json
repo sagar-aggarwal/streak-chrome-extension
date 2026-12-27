@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Streak",
+  "version": "1.0.0",
+  "description": "Minimal pure-white New Tab Streak Counter with circular quick shortcuts and Brain Reps puzzles.",
+  "permissions": [
+    "storage",
+    "bookmarks",
+    "favicon",
+    "alarms"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Streak",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
