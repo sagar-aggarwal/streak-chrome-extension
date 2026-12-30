@@ -284,6 +284,7 @@ export function createPuzzlesController({
   panelEl,
   todayCountEl,
   streakCountEl,
+  bestValueEl,
   tabButtons,
   bodyEl,
   onStatePatch,
@@ -343,6 +344,15 @@ export function createPuzzlesController({
     const solved = stats.dateKey === today ? stats.todaySolved : 0;
     todayCountEl.textContent = String(solved);
     streakCountEl.textContent = String(stats.streak || 0);
+    if (bestValueEl) {
+      if (activeMode === 'digits') {
+        bestValueEl.textContent = `${stats.bestDigits || 5}d`;
+      } else if (activeMode === 'grid') {
+        bestValueEl.textContent = `Lv ${stats.bestGridLevel || 1}`;
+      } else {
+        bestValueEl.textContent = String(stats.bestStreak || 0);
+      }
+    }
   }
 
   function renderTabs() {
@@ -435,25 +445,22 @@ export function createPuzzlesController({
     });
     controls.appendChild(pillGroup);
 
-    if (q.isReview) {
-      const badge = document.createElement('span');
-      badge.className = 'review-chip';
-      badge.textContent = 'Review';
-      badge.title = 'Previously missed pair — repeated more often';
-      controls.appendChild(badge);
-    } else if (missedCount > 0) {
-      const hint = document.createElement('span');
-      hint.className = 'puzzle-meta-hint';
-      hint.textContent = `${missedCount} in review`;
-      controls.appendChild(hint);
-    }
-
     const stage = document.createElement('div');
     stage.className = 'math-stage';
+
+    const promptBox = document.createElement('div');
+    promptBox.className = 'prompt-box';
+
+    const tag = document.createElement('span');
+    tag.className = q.isReview ? 'prompt-tag is-review' : 'prompt-tag';
+    tag.textContent = q.isReview ? 'REVIEW' : 'TABLES';
 
     const promptEl = document.createElement('div');
     promptEl.className = 'math-prompt';
     promptEl.textContent = `${q.a} × ${q.b}`;
+
+    promptBox.appendChild(tag);
+    promptBox.appendChild(promptEl);
 
     const form = document.createElement('form');
     form.className = 'answer-row';
@@ -476,9 +483,27 @@ export function createPuzzlesController({
     form.appendChild(input);
     form.appendChild(submitBtn);
 
-    const feedback = document.createElement('div');
-    feedback.className = 'puzzle-feedback';
+    const footerRow = document.createElement('div');
+    footerRow.className = 'puzzle-footer-row';
+
+    const feedback = document.createElement('span');
+    feedback.className = 'puzzle-footer-hint';
     feedback.setAttribute('aria-live', 'polite');
+    feedback.textContent =
+      missedCount > 0 ? `${missedCount} missed in review` : 'Missed pairs repeat more';
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'skip-btn';
+    skipBtn.textContent = 'Skip →';
+    skipBtn.addEventListener('click', () => {
+      clearTimers();
+      nextTableQuestion();
+      renderTables(true);
+    });
+
+    footerRow.appendChild(feedback);
+    footerRow.appendChild(skipBtn);
 
     let locked = false;
     form.addEventListener('submit', (e) => {
@@ -495,7 +520,7 @@ export function createPuzzlesController({
       const parsed = Number(raw);
       if (!Number.isFinite(parsed)) {
         feedback.textContent = 'Enter a number';
-        feedback.className = 'puzzle-feedback is-error';
+        feedback.className = 'puzzle-footer-hint is-error';
         return;
       }
 
@@ -508,7 +533,7 @@ export function createPuzzlesController({
       if (isCorrect) {
         input.classList.add('is-correct');
         feedback.textContent = 'Correct!';
-        feedback.className = 'puzzle-feedback is-correct';
+        feedback.className = 'puzzle-footer-hint is-correct';
         later(() => {
           nextTableQuestion();
           renderTables(true);
@@ -516,7 +541,7 @@ export function createPuzzlesController({
       } else {
         input.classList.add('is-error');
         feedback.textContent = `${q.a} × ${q.b} = ${q.answer}`;
-        feedback.className = 'puzzle-feedback is-error';
+        feedback.className = 'puzzle-footer-hint is-error';
         // Schedule this missed pair to return after 2 other questions
         missQueue = missQueue.filter((m) => makePairKey(m.a, m.b) !== q.key);
         missQueue.push({ a: q.a, b: q.b, cooldown: 2 });
@@ -527,9 +552,9 @@ export function createPuzzlesController({
       }
     });
 
-    stage.appendChild(promptEl);
+    stage.appendChild(promptBox);
     stage.appendChild(form);
-    stage.appendChild(feedback);
+    stage.appendChild(footerRow);
 
     bodyEl.appendChild(controls);
     bodyEl.appendChild(stage);
@@ -547,6 +572,15 @@ export function createPuzzlesController({
       currentMathQ ? currentMathQ.prompt : ''
     );
   }
+
+  const CATEGORY_LABELS = {
+    add: 'ADDITION',
+    sub: 'SUBTRACTION',
+    mul: 'MULTIPLY',
+    div: 'DIVISION',
+    sq: 'SQUARES',
+    mix: 'MIXED',
+  };
 
   function renderQuickMath(shouldFocusInput = false) {
     if (!currentMathQ) nextMathQuestion();
@@ -583,9 +617,19 @@ export function createPuzzlesController({
     const stage = document.createElement('div');
     stage.className = 'math-stage';
 
+    const promptBox = document.createElement('div');
+    promptBox.className = 'prompt-box';
+
+    const tag = document.createElement('span');
+    tag.className = 'prompt-tag';
+    tag.textContent = CATEGORY_LABELS[q.category] || 'MATH';
+
     const promptEl = document.createElement('div');
     promptEl.className = 'math-prompt';
     promptEl.textContent = q.prompt;
+
+    promptBox.appendChild(tag);
+    promptBox.appendChild(promptEl);
 
     const form = document.createElement('form');
     form.className = 'answer-row';
@@ -608,9 +652,26 @@ export function createPuzzlesController({
     form.appendChild(input);
     form.appendChild(submitBtn);
 
-    const feedback = document.createElement('div');
-    feedback.className = 'puzzle-feedback';
+    const footerRow = document.createElement('div');
+    footerRow.className = 'puzzle-footer-row';
+
+    const feedback = document.createElement('span');
+    feedback.className = 'puzzle-footer-hint';
     feedback.setAttribute('aria-live', 'polite');
+    feedback.textContent = '+, −, ×, ÷ & squares';
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'skip-btn';
+    skipBtn.textContent = 'Skip →';
+    skipBtn.addEventListener('click', () => {
+      clearTimers();
+      nextMathQuestion();
+      renderQuickMath(true);
+    });
+
+    footerRow.appendChild(feedback);
+    footerRow.appendChild(skipBtn);
 
     let locked = false;
     form.addEventListener('submit', (e) => {
@@ -627,7 +688,7 @@ export function createPuzzlesController({
       const parsed = Number(raw);
       if (!Number.isFinite(parsed)) {
         feedback.textContent = 'Enter a number';
-        feedback.className = 'puzzle-feedback is-error';
+        feedback.className = 'puzzle-footer-hint is-error';
         return;
       }
 
@@ -638,7 +699,7 @@ export function createPuzzlesController({
       if (isCorrect) {
         input.classList.add('is-correct');
         feedback.textContent = 'Correct!';
-        feedback.className = 'puzzle-feedback is-correct';
+        feedback.className = 'puzzle-footer-hint is-correct';
         later(() => {
           nextMathQuestion();
           renderQuickMath(true);
@@ -646,7 +707,7 @@ export function createPuzzlesController({
       } else {
         input.classList.add('is-error');
         feedback.textContent = `${q.prompt} = ${q.answer}`;
-        feedback.className = 'puzzle-feedback is-error';
+        feedback.className = 'puzzle-footer-hint is-error';
         later(() => {
           nextMathQuestion();
           renderQuickMath(true);
@@ -654,9 +715,9 @@ export function createPuzzlesController({
       }
     });
 
-    stage.appendChild(promptEl);
+    stage.appendChild(promptBox);
     stage.appendChild(form);
-    stage.appendChild(feedback);
+    stage.appendChild(footerRow);
 
     bodyEl.appendChild(controls);
     bodyEl.appendChild(stage);
@@ -704,9 +765,14 @@ export function createPuzzlesController({
     stage.className = 'memory-stage';
 
     if (digitsPhase === 'idle') {
+      const box = document.createElement('div');
+      box.className = 'prompt-box';
+
       const desc = document.createElement('div');
       desc.className = 'memory-caption';
       desc.textContent = `Memorize a ${digitsLength}-digit number flashed briefly.`;
+
+      box.appendChild(desc);
 
       const startBtn = document.createElement('button');
       startBtn.type = 'button';
@@ -714,7 +780,7 @@ export function createPuzzlesController({
       startBtn.textContent = 'Flash Number';
       startBtn.addEventListener('click', startDigitsRound);
 
-      stage.appendChild(desc);
+      stage.appendChild(box);
       stage.appendChild(startBtn);
       bodyEl.appendChild(stage);
       if (shouldFocus) startBtn.focus();
@@ -723,6 +789,9 @@ export function createPuzzlesController({
 
     if (digitsPhase === 'showing') {
       const flashMs = getDigitsFlashDurationMs(digitsLength);
+      const box = document.createElement('div');
+      box.className = 'prompt-box';
+
       const display = document.createElement('div');
       display.className = 'digits-flash';
       display.textContent = digitsTarget;
@@ -738,8 +807,9 @@ export function createPuzzlesController({
       cap.className = 'memory-subcaption';
       cap.textContent = 'Remember these digits…';
 
-      stage.appendChild(display);
-      stage.appendChild(barTrack);
+      box.appendChild(display);
+      box.appendChild(barTrack);
+      stage.appendChild(box);
       stage.appendChild(cap);
       bodyEl.appendChild(stage);
       return;

@@ -7,8 +7,9 @@ import {
   computeNextTickDelayMs,
   computeStreakSnapshot,
   formatStartDatePill,
-  fromDatetimeLocalValue,
-  toDatetimeLocalValue,
+  fromDateAndTimeValues,
+  toDateInputValue,
+  toTimeInputValue,
 } from './js/streak-core.js';
 import {
   DEFAULT_TITLE,
@@ -26,10 +27,11 @@ const daysEl = document.getElementById('popupDays');
 const timeEl = document.getElementById('popupTime');
 
 const titleInput = document.getElementById('popupTitleInput');
-const startInput = document.getElementById('popupStartInput');
-const nowBtn = document.getElementById('popupNowBtn');
+const dateInput = document.getElementById('popupDateInput');
+const timeInput = document.getElementById('popupTimeInput');
 const secondsToggle = document.getElementById('popupSecondsToggle');
 const resetBtn = document.getElementById('popupResetBtn');
+const resetText = document.getElementById('popupResetText');
 
 let state = null;
 let tickTimerId = null;
@@ -71,8 +73,11 @@ function renderInputs() {
   if (document.activeElement !== titleInput) {
     titleInput.value = state.title;
   }
-  if (document.activeElement !== startInput) {
-    startInput.value = toDatetimeLocalValue(state.startTime);
+  if (document.activeElement !== dateInput) {
+    dateInput.value = toDateInputValue(state.startTime);
+  }
+  if (document.activeElement !== timeInput) {
+    timeInput.value = toTimeInputValue(state.startTime);
   }
   secondsToggle.setAttribute('aria-checked', String(Boolean(state.showSeconds)));
 }
@@ -90,7 +95,7 @@ function applyStartTime(newMs) {
 function clearResetConfirm() {
   clearTimeout(resetTimerId);
   isConfirmingReset = false;
-  resetBtn.textContent = 'Reset Streak';
+  resetText.textContent = 'Reset to Now';
   resetBtn.classList.remove('is-confirming');
 }
 
@@ -116,16 +121,15 @@ titleInput.addEventListener('blur', () => {
   requestBadgeRefresh();
 });
 
-startInput.addEventListener('change', () => {
-  const parsed = fromDatetimeLocalValue(startInput.value);
+function handleDateTimeChange() {
+  const parsed = fromDateAndTimeValues(dateInput.value, timeInput.value || '00:00');
   if (parsed !== null) {
     applyStartTime(parsed);
   }
-});
+}
 
-nowBtn.addEventListener('click', () => {
-  applyStartTime(Date.now());
-});
+dateInput.addEventListener('change', handleDateTimeChange);
+timeInput.addEventListener('change', handleDateTimeChange);
 
 secondsToggle.addEventListener('click', () => {
   const next = !state.showSeconds;
@@ -138,7 +142,7 @@ secondsToggle.addEventListener('click', () => {
 resetBtn.addEventListener('click', () => {
   if (!isConfirmingReset) {
     isConfirmingReset = true;
-    resetBtn.textContent = 'Click again to confirm';
+    resetText.textContent = 'Click again to confirm';
     resetBtn.classList.add('is-confirming');
     clearTimeout(resetTimerId);
     resetTimerId = setTimeout(clearResetConfirm, 3500);

@@ -13,7 +13,7 @@
           <span id="popupStatusPill" class="status-pill">Active</span>
           <span id="popupStartLabel" class="preview-start">Since today</span>
         </div>
-        <div id="popupTitleDisplay" class="preview-title">Current Streak</div>
+        <div id="popupTitleDisplay" class="preview-title">My Streak</div>
         <div class="preview-counter">
           <span id="popupDays" class="preview-days">0</span>
           <span class="preview-days-unit">days</span>
@@ -29,20 +29,20 @@
             id="popupTitleInput"
             class="text-input"
             maxlength="60"
-            placeholder="Current Streak"
+            placeholder="My Streak"
           />
         </div>
 
         <div class="field-group">
-          <div class="field-label-row">
-            <label for="popupStartInput" class="field-label">Start Date &amp; Time</label>
-            <button type="button" id="popupNowBtn" class="text-link-btn">Now</button>
+          <div class="field-label">Start Date &amp; Time</div>
+          <div class="date-time-grid">
+            <input type="date" id="popupDateInput" class="text-input" aria-label="Start date" />
+            <input type="time" id="popupTimeInput" class="text-input" aria-label="Start time" />
           </div>
-          <input type="datetime-local" id="popupStartInput" class="text-input" />
         </div>
 
         <div class="toggle-row">
-          <span class="field-label" id="popupSecondsLabel">Live seconds</span>
+          <span class="field-label" id="popupSecondsLabel">Show live seconds</span>
           <button
             type="button"
             id="popupSecondsToggle"
@@ -56,8 +56,12 @@
         </div>
 
         <div class="popup-footer">
-          <button type="button" id="popupResetBtn" class="btn-danger-outline">
-            Reset Streak
+          <button type="button" id="popupResetBtn" class="btn-reset-soft">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 8a5 5 0 1 0 1.4-3.5L3 6" />
+              <path d="M3 3v3h3" />
+            </svg>
+            <span id="popupResetText">Reset to Now</span>
           </button>
         </div>
       </section>

@@ -9,8 +9,9 @@ import {
   computeNextTickDelayMs,
   computeStreakSnapshot,
   formatStartDatePill,
-  fromDatetimeLocalValue,
-  toDatetimeLocalValue,
+  fromDateAndTimeValues,
+  toDateInputValue,
+  toTimeInputValue,
 } from './streak-core.js';
 import {
   DEFAULT_TITLE,
@@ -30,7 +31,7 @@ const settingsOpenBtn = document.getElementById('settingsOpenBtn');
 
 // Streak Counter card
 const streakCard = document.getElementById('streakCard');
-const startsInPill = document.getElementById('startsInPill');
+const statusPillText = document.getElementById('statusPillText');
 const streakTitleBtn = document.getElementById('streakTitleBtn');
 const streakTitleText = document.getElementById('streakTitleText');
 const streakTitleInput = document.getElementById('streakTitleInput');
@@ -41,15 +42,19 @@ const valSeconds = document.getElementById('valSeconds');
 const secSep = document.getElementById('secSep');
 const secUnit = document.getElementById('secUnit');
 const startDatePill = document.getElementById('startDatePill');
+const startDatePillText = document.getElementById('startDatePillText');
+const brainCloseBtn = document.getElementById('brainCloseBtn');
 
 // Settings drawer
 const settingsBackdrop = document.getElementById('settingsBackdrop');
 const settingsCloseBtn = document.getElementById('settingsCloseBtn');
 const settingsTitleInput = document.getElementById('settingsTitleInput');
-const settingsStartInput = document.getElementById('settingsStartInput');
-const settingsSetNowBtn = document.getElementById('settingsSetNowBtn');
+const settingsDateInput = document.getElementById('settingsDateInput');
+const settingsTimeInput = document.getElementById('settingsTimeInput');
 const settingsSecondsToggle = document.getElementById('settingsSecondsToggle');
+const settingsPuzzlesToggle = document.getElementById('settingsPuzzlesToggle');
 const settingsResetBtn = document.getElementById('settingsResetBtn');
+const settingsResetText = document.getElementById('settingsResetText');
 
 // State & timers
 let state = null;
@@ -87,6 +92,7 @@ const puzzlesCtrl = createPuzzlesController({
   panelEl: document.getElementById('brainRepsPanel'),
   todayCountEl: document.getElementById('puzzleTodayCount'),
   streakCountEl: document.getElementById('puzzleStreakCount'),
+  bestValueEl: document.getElementById('puzzleBestValue'),
   tabButtons: Array.from(document.querySelectorAll('.mode-tab')),
   bodyEl: document.getElementById('brainRepsBody'),
   onStatePatch(patch) {
@@ -103,7 +109,7 @@ function renderStreakNow() {
   const snap = computeStreakSnapshot(state.startTime, nowMs);
 
   streakCard.classList.toggle('is-future', snap.isFuture);
-  startsInPill.hidden = !snap.isFuture;
+  statusPillText.textContent = snap.isFuture ? 'STARTS IN' : 'STREAK ACTIVE';
 
   valDays.textContent = snap.daysDisplay;
   valHours.textContent = snap.hoursDisplay;
@@ -113,7 +119,8 @@ function renderStreakNow() {
   secSep.hidden = !state.showSeconds;
   secUnit.hidden = !state.showSeconds;
 
-  startDatePill.textContent = formatStartDatePill(state.startTime, snap.isFuture);
+  startDatePill.classList.toggle('is-future', snap.isFuture);
+  startDatePillText.textContent = formatStartDatePill(state.startTime, snap.isFuture);
 
   // Sync toolbar badge immediately on day boundary or exact future -> active flip
   const badgeSig = `${snap.isFuture ? 'F' : 'A'}:${snap.badgeText}`;
@@ -146,6 +153,7 @@ function renderPuzzlesVisibility() {
   const enabled = Boolean(state.puzzlesEnabled);
   document.body.classList.toggle('puzzles-off', !enabled);
   puzzlesToggleBtn.setAttribute('aria-checked', String(enabled));
+  settingsPuzzlesToggle.setAttribute('aria-checked', String(enabled));
   if (!enabled) {
     puzzlesCtrl.pauseTransientTimers();
   }
@@ -155,10 +163,14 @@ function renderSettingsControls() {
   if (document.activeElement !== settingsTitleInput) {
     settingsTitleInput.value = state.title;
   }
-  if (document.activeElement !== settingsStartInput) {
-    settingsStartInput.value = toDatetimeLocalValue(state.startTime);
+  if (document.activeElement !== settingsDateInput) {
+    settingsDateInput.value = toDateInputValue(state.startTime);
+  }
+  if (document.activeElement !== settingsTimeInput) {
+    settingsTimeInput.value = toTimeInputValue(state.startTime);
   }
   settingsSecondsToggle.setAttribute('aria-checked', String(Boolean(state.showSeconds)));
+  settingsPuzzlesToggle.setAttribute('aria-checked', String(Boolean(state.puzzlesEnabled)));
 }
 
 // ---------------- Inline Editable Title ----------------
@@ -206,12 +218,20 @@ streakTitleInput.addEventListener('blur', () => finishInlineTitleEdit(true));
 
 // ---------------- Top-right Puzzles Toggle ----------------
 
+function setPuzzlesEnabled(next) {
+  if (!state) return;
+  state.puzzlesEnabled = Boolean(next);
+  renderPuzzlesVisibility();
+  saveStatePatch({ puzzlesEnabled: state.puzzlesEnabled });
+}
+
 puzzlesToggleBtn.addEventListener('click', () => {
   if (!state) return;
-  const next = !state.puzzlesEnabled;
-  state.puzzlesEnabled = next;
-  renderPuzzlesVisibility();
-  saveStatePatch({ puzzlesEnabled: next });
+  setPuzzlesEnabled(!state.puzzlesEnabled);
+});
+
+brainCloseBtn.addEventListener('click', () => {
+  setPuzzlesEnabled(false);
 });
 
 // ---------------- Settings Drawer ----------------
@@ -219,7 +239,7 @@ puzzlesToggleBtn.addEventListener('click', () => {
 function clearResetConfirmation() {
   clearTimeout(resetConfirmTimer);
   isResetConfirming = false;
-  settingsResetBtn.textContent = 'Reset Streak';
+  settingsResetText.textContent = 'Reset to Now';
   settingsResetBtn.classList.remove('is-confirming');
 }
 
@@ -229,7 +249,7 @@ function openSettingsDrawer(focusTarget = null) {
   renderSettingsControls();
   settingsBackdrop.hidden = false;
   if (focusTarget === 'date') {
-    requestAnimationFrame(() => settingsStartInput.focus());
+    requestAnimationFrame(() => settingsDateInput.focus());
   }
 }
 
@@ -282,16 +302,18 @@ function applyStartTime(newMs) {
   requestBadgeRefresh();
 }
 
-settingsStartInput.addEventListener('change', () => {
-  const parsed = fromDatetimeLocalValue(settingsStartInput.value);
+function handleDateTimeChange() {
+  const parsed = fromDateAndTimeValues(
+    settingsDateInput.value,
+    settingsTimeInput.value || '00:00'
+  );
   if (parsed !== null) {
     applyStartTime(parsed);
   }
-});
+}
 
-settingsSetNowBtn.addEventListener('click', () => {
-  applyStartTime(Date.now());
-});
+settingsDateInput.addEventListener('change', handleDateTimeChange);
+settingsTimeInput.addEventListener('change', handleDateTimeChange);
 
 settingsSecondsToggle.addEventListener('click', () => {
   const next = !state.showSeconds;
@@ -301,10 +323,15 @@ settingsSecondsToggle.addEventListener('click', () => {
   saveStatePatch({ showSeconds: next });
 });
 
+settingsPuzzlesToggle.addEventListener('click', () => {
+  if (!state) return;
+  setPuzzlesEnabled(!state.puzzlesEnabled);
+});
+
 settingsResetBtn.addEventListener('click', () => {
   if (!isResetConfirming) {
     isResetConfirming = true;
-    settingsResetBtn.textContent = 'Click again to confirm reset';
+    settingsResetText.textContent = 'Click again to confirm';
     settingsResetBtn.classList.add('is-confirming');
     clearTimeout(resetConfirmTimer);
     resetConfirmTimer = setTimeout(clearResetConfirmation, 3500);

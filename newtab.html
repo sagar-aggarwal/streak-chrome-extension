@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="newtab.css" />
   </head>
   <body>
-    <!-- Top-right utility bar: Puzzles toggle switch right beside Settings button -->
+    <!-- Top-right utility bar: Puzzles pill toggle right beside Settings pill button -->
     <header class="top-bar" aria-label="Page controls">
-      <div class="puzzles-toggle-wrap">
+      <div class="top-pill puzzles-toggle-wrap">
         <span class="puzzles-toggle-label" id="puzzlesToggleLabel">Puzzles</span>
         <button
           type="button"
@@ -28,17 +28,17 @@
       <button
         type="button"
         id="settingsOpenBtn"
-        class="icon-btn"
+        class="top-pill settings-pill-btn"
         aria-label="Open settings"
         title="Settings"
       >
         <svg
           viewBox="0 0 24 24"
-          width="18"
-          height="18"
+          width="15"
+          height="15"
           fill="none"
           stroke="currentColor"
-          stroke-width="1.8"
+          stroke-width="1.9"
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
@@ -48,16 +48,17 @@
             d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
           ></path>
         </svg>
+        <span>Settings</span>
       </button>
     </header>
 
     <main id="appShell" class="workspace">
-      <!-- Primary column: Streak Counter card + Chrome-style circular shortcuts -->
+      <!-- Main column: centered in remaining viewport (or dead-center when Puzzles is off) -->
       <section class="primary-column" aria-label="Streak counter and quick shortcuts">
         <article id="streakCard" class="streak-card" aria-label="Streak Counter">
-          <div id="startsInPill" class="starts-in-pill" hidden>
-            <span class="starts-in-dot" aria-hidden="true"></span>
-            <span>Starts In</span>
+          <div id="statusPill" class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusPillText">STREAK ACTIVE</span>
           </div>
 
           <div class="title-wrap">
@@ -67,12 +68,12 @@
               class="streak-title-btn"
               title="Click to edit title"
             >
-              <span id="streakTitleText">Current Streak</span>
+              <span id="streakTitleText">My Streak</span>
               <svg
                 class="title-edit-icon"
                 viewBox="0 0 16 16"
-                width="13"
-                height="13"
+                width="14"
+                height="14"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="1.6"
@@ -96,34 +97,50 @@
           <div id="counterDisplay" class="counter-grid" aria-live="off">
             <div class="counter-unit counter-unit-days">
               <span id="valDays" class="counter-value">0</span>
-              <span class="counter-label">Days</span>
+              <span class="counter-label">DAYS</span>
             </div>
             <span class="counter-sep" aria-hidden="true">:</span>
             <div class="counter-unit">
               <span id="valHours" class="counter-value">00</span>
-              <span class="counter-label">Hours</span>
+              <span class="counter-label">HOURS</span>
             </div>
             <span class="counter-sep" aria-hidden="true">:</span>
             <div class="counter-unit">
               <span id="valMinutes" class="counter-value">00</span>
-              <span class="counter-label">Minutes</span>
+              <span class="counter-label">MINS</span>
             </div>
             <span id="secSep" class="counter-sep" aria-hidden="true">:</span>
             <div id="secUnit" class="counter-unit">
               <span id="valSeconds" class="counter-value">00</span>
-              <span class="counter-label">Seconds</span>
+              <span class="counter-label">SECS</span>
             </div>
           </div>
-
-          <button
-            type="button"
-            id="startDatePill"
-            class="start-date-pill"
-            title="Click to adjust start date & time"
-          >
-            Since today
-          </button>
         </article>
+
+        <!-- Small start-date pill cleanly underneath the Streak card -->
+        <button
+          type="button"
+          id="startDatePill"
+          class="start-date-pill"
+          title="Click to adjust start date & time"
+        >
+          <svg
+            class="start-date-icon"
+            viewBox="0 0 16 16"
+            width="12"
+            height="12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="3" width="12" height="11" rx="2" />
+            <path d="M5 1.8v2.4M11 1.8v2.4M2 6.5h12" />
+          </svg>
+          <span id="startDatePillText">Since today</span>
+        </button>
 
         <!-- Chrome-style 64px circular quick shortcuts directly underneath -->
         <section class="shortcuts-section" aria-label="Quick shortcuts">
@@ -131,43 +148,28 @@
         </section>
       </section>
 
-      <!-- Right-side Brain Reps puzzle panel (completely hidden when Puzzles is off) -->
+      <!-- Right-side Brain Reps puzzle panel (flush under top-right controls; hidden when Puzzles is off) -->
       <aside id="brainRepsPanel" class="brain-panel" aria-label="Brain Reps puzzles">
         <div class="brain-header">
-          <h2 class="brain-title">Brain Reps</h2>
-          <div class="brain-stats">
-            <span class="stat-pill" title="Solved today">
-              <svg
-                viewBox="0 0 16 16"
-                width="12"
-                height="12"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 8.5l3.2 3.2L13 4.8" />
-              </svg>
-              <span id="puzzleTodayCount">0</span>
-              <span class="stat-pill-unit">today</span>
-            </span>
-            <span class="stat-pill stat-pill-streak" title="Current puzzle streak">
-              <svg
-                viewBox="0 0 16 16"
-                width="12"
-                height="12"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  d="M8.7 1.6c.2 1.8-.8 3-1.6 3.9-.6.7-1.1 1.4-1.1 2.4 0 .8.4 1.5 1.1 1.9-.2-.8.1-1.6.9-2.2.2 1.1.9 1.7 1.6 2.3.5.5.9 1.1.9 1.9 0 1.4-1.1 2.6-2.6 2.6-2.2 0-3.9-1.7-3.9-4.1 0-1.8.9-3.4 2.1-4.9.9-1.1 1.8-2.2 2.6-3.8z"
-                />
-              </svg>
-              <span id="puzzleStreakCount">0</span>
-            </span>
+          <div class="brain-header-left">
+            <h2 class="brain-title">Brain Reps</h2>
+            <div class="brain-stats">
+              <span class="brain-stat">Today <strong id="puzzleTodayCount">0</strong></span>
+              <span class="brain-stat">Streak <strong id="puzzleStreakCount">0</strong></span>
+              <span class="brain-stat" id="puzzleBestStat">Best <strong id="puzzleBestValue">0</strong></span>
+            </div>
           </div>
+          <button
+            type="button"
+            id="brainCloseBtn"
+            class="brain-close-btn"
+            aria-label="Hide puzzles panel"
+            title="Hide puzzles"
+          >
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
         </div>
 
         <div class="mode-tabs" role="tablist" aria-label="Puzzle modes">
@@ -189,7 +191,7 @@
       </aside>
     </main>
 
-    <!-- Settings slide-over drawer -->
+    <!-- Settings floating side drawer -->
     <div id="settingsBackdrop" class="drawer-backdrop" hidden>
       <aside
         id="settingsDrawer"
@@ -199,14 +201,17 @@
         aria-labelledby="settingsHeading"
       >
         <div class="drawer-header">
-          <h2 id="settingsHeading" class="drawer-title">Settings</h2>
+          <div class="drawer-header-text">
+            <h2 id="settingsHeading" class="drawer-title">Streak Settings</h2>
+            <p class="drawer-subtitle">Syncs live across all New Tabs &amp; toolbar badge</p>
+          </div>
           <button
             type="button"
             id="settingsCloseBtn"
-            class="icon-btn"
+            class="icon-btn drawer-close-btn"
             aria-label="Close settings"
           >
-            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
             </svg>
           </button>
@@ -214,57 +219,104 @@
 
         <div class="drawer-content">
           <div class="field-group">
-            <label for="settingsTitleInput" class="field-label">Streak Title</label>
+            <label for="settingsTitleInput" class="section-label">STREAK TITLE</label>
             <input
               type="text"
               id="settingsTitleInput"
-              class="text-input"
+              class="text-input settings-input"
               maxlength="60"
-              placeholder="Current Streak"
+              placeholder="My Streak"
             />
           </div>
 
           <div class="field-group">
-            <div class="field-label-row">
-              <label for="settingsStartInput" class="field-label">Start Date &amp; Time</label>
-              <button type="button" id="settingsSetNowBtn" class="text-link-btn">Set to now</button>
+            <div class="section-label">START DATE &amp; TIME</div>
+            <div class="date-time-grid">
+              <div class="sub-field">
+                <label for="settingsDateInput" class="sub-field-label">Date</label>
+                <input
+                  type="date"
+                  id="settingsDateInput"
+                  class="text-input settings-input"
+                />
+              </div>
+              <div class="sub-field">
+                <label for="settingsTimeInput" class="sub-field-label">Time</label>
+                <input
+                  type="time"
+                  id="settingsTimeInput"
+                  class="text-input settings-input"
+                />
+              </div>
             </div>
-            <input
-              type="datetime-local"
-              id="settingsStartInput"
-              class="text-input"
-            />
             <p class="field-hint">
-              Pick a future date to show a negative countdown until it starts.
+              Pick a past date to backfill an active streak, or a future date for a negative countdown (e.g., -2 days).
             </p>
           </div>
 
-          <div class="toggle-row">
-            <div>
-              <div class="field-label">Show live seconds</div>
-              <div class="field-hint">Display ticking seconds on the counter</div>
-            </div>
-            <button
-              type="button"
-              id="settingsSecondsToggle"
-              class="switch-btn"
-              role="switch"
-              aria-checked="true"
-              aria-label="Show live seconds"
-            >
-              <span class="switch-thumb"></span>
-            </button>
-          </div>
+          <div class="field-group">
+            <div class="section-label">DISPLAY</div>
+            <div class="display-cards">
+              <div class="display-card">
+                <div class="display-card-text">
+                  <div class="display-card-title" id="settingsSecondsLabel">Show live seconds</div>
+                  <div class="display-card-sub">Display ticking seconds on New Tab &amp; toolbar popup</div>
+                </div>
+                <button
+                  type="button"
+                  id="settingsSecondsToggle"
+                  class="switch-btn switch-lg"
+                  role="switch"
+                  aria-checked="true"
+                  aria-labelledby="settingsSecondsLabel"
+                >
+                  <span class="switch-thumb"></span>
+                </button>
+              </div>
 
-          <div class="drawer-divider"></div>
+              <div class="display-card">
+                <div class="display-card-text">
+                  <div class="display-card-title" id="settingsPuzzlesLabel">Show puzzle panel</div>
+                  <div class="display-card-sub">Mental math &amp; memory exercises on the right side</div>
+                </div>
+                <button
+                  type="button"
+                  id="settingsPuzzlesToggle"
+                  class="switch-btn switch-lg"
+                  role="switch"
+                  aria-checked="true"
+                  aria-labelledby="settingsPuzzlesLabel"
+                >
+                  <span class="switch-thumb"></span>
+                </button>
+              </div>
+            </div>
+          </div>
 
           <div class="field-group">
-            <div class="field-label">Reset Streak</div>
-            <p class="field-hint">Sets the start date and time to right now.</p>
-            <button type="button" id="settingsResetBtn" class="btn-danger-outline">
-              Reset Streak
+            <div class="section-label">RESET STREAK</div>
+            <button type="button" id="settingsResetBtn" class="btn-reset-soft">
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 8a5 5 0 1 0 1.4-3.5L3 6" />
+                <path d="M3 3v3h3" />
+              </svg>
+              <span id="settingsResetText">Reset to Now</span>
             </button>
           </div>
+        </div>
+
+        <div class="drawer-footer">
+          <span>Press <kbd>Esc</kbd> to close</span>
         </div>
       </aside>
     </div>

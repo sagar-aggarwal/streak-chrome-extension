@@ -6,7 +6,7 @@
 
 import { getLocalDateKey } from './streak-core.js';
 
-export const DEFAULT_TITLE = 'Current Streak';
+export const DEFAULT_TITLE = 'My Streak';
 
 export const DEFAULT_SHORTCUTS = [
   { id: 'def-google', title: 'Google', url: 'https://www.google.com' },

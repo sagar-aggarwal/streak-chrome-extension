@@ -9,7 +9,7 @@ export const SECONDS_PER_HOUR = 3600;
 export const SECONDS_PER_DAY = 86400;
 export const MS_PER_DAY = SECONDS_PER_DAY * MS_PER_SECOND;
 
-export const BADGE_COLOR_ACTIVE = '#10B981';
+export const BADGE_COLOR_ACTIVE = '#16A34A';
 export const BADGE_COLOR_FUTURE = '#D97706';
 export const BADGE_TEXT_COLOR = '#FFFFFF';
 
@@ -71,19 +71,18 @@ export function computeStreakSnapshot(startTimeMs, nowMs = Date.now()) {
 }
 
 /**
- * Formats compact toolbar badge text (Chrome badges display best at <= 4 chars).
+ * Formats compact toolbar badge text with 'd' suffix (e.g. "0d", "14d", "-2d", "-0d"),
+ * keeping text <= 4 characters so Chrome displays it cleanly.
  */
 export function formatBadgeText(days, isFuture) {
   if (isFuture) {
-    if (days >= 1000) {
-      return `-${Math.floor(days / 1000)}k`;
-    }
-    return `-${days}`;
+    if (days >= 1000) return `-${Math.floor(days / 1000)}k`;
+    if (days >= 100) return `-${days}`;
+    return `-${days}d`;
   }
-  if (days >= 10000) {
-    return `${Math.floor(days / 1000)}k`;
-  }
-  return String(days);
+  if (days >= 10000) return `${Math.floor(days / 1000)}k`;
+  if (days >= 1000) return String(days);
+  return `${days}d`;
 }
 
 /**
@@ -180,6 +179,43 @@ export function fromDatetimeLocalValue(value) {
     Number(ss),
     0
   );
+  const ms = date.getTime();
+  return Number.isNaN(ms) ? null : ms;
+}
+
+/**
+ * Formats an epoch timestamp into a local <input type="date"> string ('YYYY-MM-DD').
+ */
+export function toDateInputValue(timestampMs) {
+  const date = new Date(timestampMs);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+/**
+ * Formats an epoch timestamp into a local <input type="time"> string ('HH:mm').
+ */
+export function toTimeInputValue(timestampMs) {
+  const date = new Date(timestampMs);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+/**
+ * Combines local <input type="date"> ('YYYY-MM-DD') and <input type="time"> ('HH:mm')
+ * into epoch ms. Returns null if date is invalid.
+ */
+export function fromDateAndTimeValues(dateStr, timeStr = '00:00') {
+  if (typeof dateStr !== 'string' || !dateStr.trim()) return null;
+  const dm = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dm) return null;
+  const tm = String(timeStr || '00:00')
+    .trim()
+    .match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
+  const hh = tm ? Number(tm[1]) : 0;
+  const mm = tm ? Number(tm[2]) : 0;
+  const ss = tm && tm[3] ? Number(tm[3]) : 0;
+  const date = new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), hh, mm, ss, 0);
   const ms = date.getTime();
   return Number.isNaN(ms) ? null : ms;
 }
